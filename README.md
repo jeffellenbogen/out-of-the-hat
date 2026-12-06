@@ -4,10 +4,13 @@ Clues and a timer for charades, Pictionary and other guessing games. Built for p
 
 ## How to play
 
-1. Tap **Choose a topic** to pull a person, place or thing.
-2. Tell everyone the category, then act it out or draw it.
-3. The 1-minute clock starts right away. You get one **Spin again** in the first 15 seconds, and the clock keeps running.
-4. Tap **Got it!** when someone guesses, or **Give up**.
+1. Pick a **Level** (Easy, Medium, Hard or Mix) and a **Game** (Act, Draw or Either) on the main screen.
+2. Tap **Choose a topic** to pull a person, place, thing or action.
+3. Tell everyone the category, then act it out or draw it.
+4. The 1-minute clock starts right away. You get one **Spin again** in the first 15 seconds, and the clock keeps running.
+5. Tap **Got it!** when someone guesses, or **Give up**.
+
+The phone remembers which clues you've played, so you won't see a repeat until you've been through them all.
 
 The last 10 seconds show big red numbers. With sound on, a chime plays at 10 seconds, beeps at 3-2-1 and an alarm at 0. Pick a sound style on the main screen (Stage Bell is the default), or mute from the top corner. **Hide clue** on the card covers the answer so the phone can lie face up for everyone to watch the clock.
 

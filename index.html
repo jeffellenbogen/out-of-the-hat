@@ -44,6 +44,7 @@ body { margin: 0; }
   --person: #d4453a;
   --place: #12806f;
   --thing: #4b4fc4;
+  --action: #9c2f8f;
   --hot: #ff6f5e;
   --hot-glow: rgba(255, 111, 94, .55);
   --scrim: rgba(26, 7, 19, .74);
@@ -137,8 +138,9 @@ button, select { touch-action: manipulation; }
 }
 
 /* Idle: marquee button */
-.idle { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; }
-.marquee { position: relative; width: min(80vw, 21rem); max-width: 100%; aspect-ratio: 1; }
+.idle { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+/* The button shrinks on short screens so the whole home screen fits without scrolling. */
+.marquee { position: relative; width: min(80vw, 21rem, max(13rem, 100vh - 430px)); width: min(80vw, 21rem, max(13rem, 100svh - 430px)); max-width: 100%; aspect-ratio: 1; }
 .bulb {
   position: absolute;
   width: 5%; aspect-ratio: 1; border-radius: 50%;
@@ -166,8 +168,21 @@ button, select { touch-action: manipulation; }
 .chooser:active { transform: translateY(7px); box-shadow: 0 3px 0 var(--bulb-deep), 0 10px 20px var(--shadow); }
 .hint { margin: 0; max-width: 20rem; text-align: center; font-size: 1.05rem; line-height: 1.45; color: var(--cream); }
 .version { margin: 0; font-size: .75rem; letter-spacing: .12em; color: var(--muted); opacity: .7; }
-.style-pick { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 12px; }
+.style-pick { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 8px; }
 .style-pick label { font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+/* Level and game pickers: rows of pill buttons, remembered on this device. */
+.settings { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.seg { display: flex; padding: 3px; border: 2px solid var(--bulb); border-radius: 999px; background: var(--velvet-deep); }
+.seg button {
+  min-width: 70px; min-height: 40px;
+  padding: 0 12px;
+  border: 0; border-radius: 999px;
+  background: transparent;
+  color: var(--bulb);
+  font: 700 .95rem var(--f-body);
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--bulb); color: var(--ink); }
 .select { position: relative; }
 .select select {
   appearance: none; -webkit-appearance: none;
@@ -215,6 +230,15 @@ button, select { touch-action: manipulation; }
 }
 .cat-band[data-cat="place"] { background: var(--place); }
 .cat-band[data-cat="thing"] { background: var(--thing); }
+.cat-band[data-cat="action"] { background: var(--action); }
+.level-chip {
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1.5px solid currentColor; border-radius: 999px;
+  font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  opacity: .9;
+}
 .cat-band svg { flex: none; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cat-say { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; opacity: .9; }
 .cat-name { display: block; font-family: var(--f-display); font-size: clamp(2rem, 10vw, 2.6rem); line-height: 1; letter-spacing: .02em; }
@@ -263,22 +287,26 @@ button, select { touch-action: manipulation; }
 }
 .eye svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .eye[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ticket); }
+/* Result stamp: inked onto the bottom corner, clear of the clue. Tilt varies each round; texture comes from inkTexture(). */
 .stamp {
-  position: absolute; right: 16px; top: 46%;
-  padding: 4px 12px;
+  position: absolute; right: 12px; bottom: 14px;
+  padding: 5px 12px 2px;
   border: 4px solid currentColor; border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--ticket), inset 0 0 0 4px currentColor;
   color: var(--place);
   font-family: var(--f-display);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   line-height: 1.1;
-  transform: rotate(-12deg);
+  transform: rotate(var(--tilt, -12deg));
   mix-blend-mode: multiply;
+  -webkit-mask-image: var(--stamp-texture, none); mask-image: var(--stamp-texture, none);
+  -webkit-mask-size: 120px; mask-size: 120px;
   pointer-events: none;
   animation: thunk .25s ease-out;
 }
 .stamp.timeout { color: var(--person); }
 .stamp.giveup { color: var(--ink-soft); }
-@keyframes thunk { from { transform: rotate(-12deg) scale(1.7); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes thunk { from { transform: rotate(var(--tilt, -12deg)) scale(1.7); opacity: 0; } to { transform: rotate(var(--tilt, -12deg)) scale(1); opacity: 1; } }
 
 .clock { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .clock-num {
@@ -382,12 +410,16 @@ button, select { touch-action: manipulation; }
         <button id="choose" class="chooser" type="button">Choose a topic</button>
       </div>
       <p class="hint">Tap to pull a clue. Act it out or draw it before the minute runs out.</p>
+      <div class="settings">
+        <div id="levelSeg" class="seg" role="group" aria-label="Level"></div>
+        <div id="modeSeg" class="seg" role="group" aria-label="Game"></div>
+      </div>
       <div class="style-pick">
         <label for="styleSelect">Sound</label>
         <div class="select"><select id="styleSelect"></select></div>
         <button id="btnPreview" class="pause" type="button" aria-label="Hear this sound style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
-      <p class="version">v1.1.1</p>
+      <p class="version"><span id="leftCount"></span> · v1.2.0</p>
     </section>
 
     <section id="round" class="round" hidden>
@@ -395,7 +427,8 @@ button, select { touch-action: manipulation; }
         <div class="ticket">
           <div id="catBand" class="cat-band" data-cat="person">
             <svg id="catIcon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-            <div><span class="cat-say">Tell them it's a</span><span id="catText" class="cat-name">Person</span></div>
+            <div><span id="catSay" class="cat-say">Tell them it's a</span><span id="catText" class="cat-name">Person</span></div>
+            <span id="levelChip" class="level-chip">Easy</span>
           </div>
           <div class="clue">
             <p id="word" class="word"></p>
@@ -429,47 +462,203 @@ button, select { touch-action: manipulation; }
 <p id="live" class="sr-only" aria-live="polite"></p>
 
 <script>
-const LISTS = {
-  person: [
-    "Astronaut", "Firefighter", "Chef", "Pirate", "Ballerina", "Magician", "Superhero", "Santa Claus",
-    "Tooth Fairy", "Cowboy", "Doctor", "Teacher", "Lifeguard", "Mermaid", "Wizard", "Knight", "Princess",
-    "Zookeeper", "Mail carrier", "Police officer", "Farmer", "Scientist", "Rock star", "Clown", "Baby",
-    "Grandpa", "Detective", "Soccer player", "Gymnast", "Ninja", "Dentist", "Pilot", "Painter",
-    "Photographer", "Weightlifter", "Hairdresser", "Ice skater", "Surfer", "Mime", "Lion tamer",
-    "Spider-Man", "Elsa", "Harry Potter", "Mario", "Batman", "Cinderella", "Peter Pan", "Shrek",
-    "Easter Bunny", "Abraham Lincoln", "Albert Einstein", "Vampire", "Bus driver", "Waiter",
-    "Construction worker", "Juggler", "DJ", "Goalie", "Opera singer", "Cheerleader"
-  ],
-  place: [
-    "Beach", "Zoo", "Library", "Airport", "Outer space", "Jungle", "Bowling alley", "Swimming pool",
-    "Movie theater", "Haunted house", "Farm", "Castle", "Dentist's office", "Grocery store", "Campsite",
-    "Circus", "Ice rink", "North Pole", "Volcano", "Desert", "Under the sea", "Playground", "Restaurant",
-    "Hospital", "Car wash", "Amusement park", "Ski slope", "Bakery", "Barber shop", "Gym", "Kitchen",
-    "Train station", "Mount Everest", "The pyramids", "Rainforest", "Igloo", "Treehouse", "Lighthouse",
-    "Aquarium", "Bus stop", "Laundromat", "Pet store", "School", "Fire station", "Garden", "Water park",
-    "Pizza shop", "Museum", "Desert island", "Rodeo", "Rock concert", "Bathtub", "Elevator", "Birthday party"
-  ],
-  thing: [
-    "Toothbrush", "Umbrella", "Bicycle", "Guitar", "Pizza", "Kite", "Balloon", "Scissors", "Camera",
-    "Ice cream cone", "Skateboard", "Vacuum cleaner", "Telephone", "Snowman", "Trampoline", "Hammer",
-    "Basketball", "Rainbow", "Fireworks", "Spaghetti", "Popcorn", "Hula hoop", "Drum", "Robot", "Rocket",
-    "Jump rope", "Washing machine", "Lawn mower", "Microwave", "Tent", "Kangaroo", "Elephant", "Penguin",
-    "Octopus", "Snake", "Dinosaur", "Butterfly", "Monkey", "Chicken", "Roller coaster", "Bubble gum",
-    "Hair dryer", "Piano", "Sandwich", "Alarm clock", "Flashlight", "Pogo stick", "Yo-yo", "Tornado",
-    "Banana", "Fishing rod", "Paper airplane", "Rubber duck", "Lightning", "Sneeze", "Jellyfish"
-  ]
+// Clues by category and level. "(act)" marks a clue for acting only (hard to draw);
+// "(draw)" marks one for drawing only (hard to act). Everything else works for both.
+const CLUES = {
+  person: {
+    easy: [
+      "Baby", "Grandma", "Grandpa", "Teacher", "Doctor", "Nurse", "Dentist", "Chef", "Baker", "Farmer",
+      "Firefighter", "Police officer", "Mail carrier", "Bus driver", "Pilot", "Astronaut", "Pirate", "Princess",
+      "Prince", "King", "Queen", "Knight", "Wizard", "Witch", "Fairy", "Mermaid", "Giant", "Clown", "Magician",
+      "Cowboy", "Superhero", "Ninja", "Ballerina", "Dancer", "Singer", "Drummer", "Painter", "Soccer player",
+      "Basketball player", "Baseball player", "Swimmer", "Runner", "Gymnast", "Cheerleader", "Zookeeper",
+      "Vet", "Scientist", "Builder", "Fisherman", "Waiter", "Rock star", "Lifeguard", "Alien", "Ice skater",
+      "Surfer", "Mom", "Dad", "Babysitter", "Football player"
+    ],
+    medium: [
+      "Detective", "Photographer", "Hairdresser", "Barber", "Lion tamer", "Juggler", "Mime (act)", "Skier",
+      "Snowboarder", "Skateboarder", "Weightlifter", "Goalie", "Referee", "Coach", "Boxer", "Karate expert",
+      "Rock climber", "Scuba diver", "Mountain climber", "Explorer", "Construction worker", "Plumber",
+      "Mechanic", "Carpenter", "Janitor", "Librarian", "Cashier", "Delivery driver", "Garbage collector",
+      "Crossing guard", "Lumberjack", "Beekeeper", "Opera singer", "DJ", "Guitar player", "Violin player",
+      "Piano player", "Vampire", "Zombie", "Mummy", "Werewolf", "Caveman", "Viking", "Genie", "Elf", "Sailor",
+      "Spy", "Jockey", "Archer", "Bride", "Groom", "Tourist", "Hiker", "Pizza maker", "News reporter",
+      "Fortune teller", "Mad scientist", "Race car driver", "Flight attendant", "Dog walker", "Paramedic",
+      "Surgeon", "Bowler", "Golfer", "Tennis player", "Hockey player", "Skydiver", "Gardener", "Cyclist"
+    ],
+    hard: [
+      "Tightrope walker", "Ventriloquist", "Puppeteer", "Weather reporter", "Ice cream truck driver",
+      "Magician's assistant", "Sleepwalker", "Sumo wrestler", "Bodybuilder", "Synchronized swimmer",
+      "Stunt double", "Tour guide", "Museum guard", "Air traffic controller (act)", "Window washer",
+      "Personal trainer", "Yoga teacher", "Orchestra conductor", "Marching band leader", "Rodeo clown",
+      "Snake charmer", "Treasure hunter", "Deep-sea diver", "Lighthouse keeper", "Archaeologist",
+      "Paleontologist", "Chimney sweep", "Royal guard", "Ballroom dancer", "Breakdancer", "Bungee jumper",
+      "Hot air balloon pilot", "Rodeo rider", "Movie director", "Talk show host", "Cruise ship captain",
+      "Submarine captain", "Ice fisherman", "Food critic (act)", "Pet groomer", "Sheep shearer",
+      "Blacksmith", "Court jester", "Ringmaster", "Escape artist", "Human cannonball", "Bagpipe player",
+      "One-man band", "Street performer", "Living statue (act)", "Airport security guard", "Cave explorer",
+      "Storm chaser", "Ski instructor", "Sports announcer (act)", "Auctioneer (act)", "Wedding planner",
+      "Zoo vet", "Taxi driver"
+    ]
+  },
+  place: {
+    easy: [
+      "Beach", "Zoo", "Farm", "Park", "Playground", "School", "Library", "Hospital", "Kitchen", "Bathroom",
+      "Bedroom", "Swimming pool", "Grocery store", "Bakery", "Restaurant", "Pizza shop", "Ice cream shop",
+      "Toy store", "Pet store", "Castle", "Jungle", "Forest", "Desert", "Under the sea", "Island (draw)",
+      "Mountain (draw)", "Volcano", "Cave", "Outer space", "The moon", "North Pole", "Igloo (draw)", "Treehouse",
+      "Campsite", "Circus", "Movie theater", "Ice rink", "Bus stop", "Airport", "Train station", "Fire station",
+      "Garden", "Backyard", "Birthday party", "Bathtub", "Haunted house", "Sandbox", "Water park",
+      "Amusement park", "Aquarium", "Barn", "Pond", "Snow fort", "Dog park", "Petting zoo", "Doctor's office",
+      "Classroom"
+    ],
+    medium: [
+      "Bowling alley", "Car wash", "Ski slope", "Barber shop", "Gym", "Laundromat", "Museum",
+      "Lighthouse (draw)", "Rodeo", "Rock concert", "Elevator (act)", "Dentist's office", "Science lab",
+      "Art class", "Gas station", "Parking lot", "Drive-thru", "Hotel", "Waterfall (draw)", "Bridge (draw)",
+      "Subway", "Skate park", "Basketball court", "Soccer field", "Baseball stadium", "Race track",
+      "Golf course", "Mini golf", "Pirate ship", "Space station", "Farmers market", "Mall", "Post office",
+      "Bank", "Police station", "Jail", "Rainforest", "Construction site", "Arcade", "Trampoline park",
+      "Pumpkin patch", "Apple orchard", "Hot tub", "Hair salon", "Movie set", "Theater stage", "Talent show",
+      "Wedding", "Sleepover", "Swamp", "County fair", "Carnival", "Parade", "Lake", "River", "Cornfield",
+      "Waiting room (act)", "Locker room", "Cafeteria", "Garage", "Attic", "Basement", "Fish market",
+      "Marina", "Airplane cockpit"
+    ],
+    hard: [
+      "Lost and found", "Haunted lighthouse", "Airport security line (act)", "Recording studio", "TV studio",
+      "Escape room", "Wax museum", "Hall of mirrors", "Corn maze", "Ski lift", "Sauna", "Sushi restaurant",
+      "Food truck", "Drive-in movie", "Fancy restaurant", "Ballroom", "Opera house", "Planetarium",
+      "Observatory", "Greenhouse", "Animal shelter", "Junkyard", "Recycling center", "Emergency room",
+      "Operating room", "Laser tag arena", "Lazy river", "Haunted mansion", "Shipwreck", "Coral reef (draw)",
+      "Antarctica", "Grand Canyon (draw)", "The pyramids (draw)", "Eiffel Tower (draw)", "Statue of Liberty",
+      "Great Wall of China (draw)", "Car dealership", "Hardware store", "Bookstore", "Courtroom",
+      "Mission control", "Hot spring", "Oasis (draw)", "Glacier (draw)", "Rooftop", "Balcony", "Toll booth",
+      "Red carpet", "Award show", "Fashion show", "Spelling bee", "Science fair", "Yard sale", "Flea market",
+      "Auction (act)", "Ferry", "Treasure island", "Dinosaur museum", "Bamboo forest", "Underground tunnel"
+    ]
+  },
+  thing: {
+    easy: [
+      "Dog", "Cat", "Fish", "Bird", "Snake", "Frog", "Elephant", "Monkey", "Lion", "Giraffe", "Kangaroo",
+      "Penguin", "Bunny", "Horse", "Cow", "Pig", "Duck", "Chicken", "Bee", "Butterfly", "Spider", "Shark",
+      "Whale", "Octopus", "Dinosaur", "Bear", "Turtle", "Owl", "Ball", "Kite", "Balloon", "Bicycle", "Train",
+      "Rocket", "Robot", "Book", "Birthday cake", "Pizza", "Banana", "Apple", "Ice cream cone", "Popcorn",
+      "Sandwich", "Cookie", "Hot dog", "Toothbrush", "Umbrella", "Hat", "Shoe", "Sock (draw)", "Glasses",
+      "Phone", "Clock", "Drum", "Guitar", "Piano", "Chair (draw)", "Door", "Tree", "Flower", "Sun (draw)",
+      "Star (draw)", "Rainbow (draw)", "Snowman", "Cloud (draw)", "Rain", "Teddy bear", "Crayon", "Scissors",
+      "Bubbles", "Sandcastle", "Swing", "Slide", "Ghost", "Monster", "Unicorn"
+    ],
+    medium: [
+      "Vacuum cleaner", "Hair dryer", "Washing machine", "Lawn mower", "Microwave", "Alarm clock",
+      "Flashlight", "Camera", "Skateboard", "Scooter", "Trampoline", "Hula hoop", "Jump rope", "Pogo stick",
+      "Yo-yo", "Fishing rod", "Paper airplane", "Rubber duck", "Tent", "Roller coaster", "Fireworks", "Tornado",
+      "Lightning", "Jellyfish", "Crab", "Lobster", "Squirrel", "Bat", "Skunk", "Porcupine", "Flamingo",
+      "Peacock", "Parrot", "Gorilla", "Zebra", "Hippo", "Rhino", "Crocodile", "Camel", "Koala", "Panda",
+      "Sloth", "Seal", "Dolphin", "Dragon", "Treasure chest", "Magic wand", "Crown", "Telescope",
+      "Microscope", "Helicopter", "Fire truck", "Tractor", "Ambulance", "Hot air balloon", "Submarine",
+      "Bubble gum", "Spaghetti", "Pancakes", "Taco", "Watermelon", "Corn on the cob", "Cupcake", "Lollipop",
+      "Snow globe", "Piggy bank", "Jack-in-the-box", "Toaster", "Refrigerator", "Ladder", "Hammer",
+      "Mailbox (draw)", "Backpack", "Sunglasses", "Mittens", "Snowflake (draw)", "Cactus", "Mushroom",
+      "Caterpillar", "Ladybug", "Snail", "Worm", "Bulldozer", "Garbage truck", "Sword", "Candle", "Trophy",
+      "Pumpkin", "Scarecrow", "Jack-o'-lantern"
+    ],
+    hard: [
+      "Self-checkout machine", "Vending machine", "Escalator", "Revolving door", "Ferris wheel",
+      "Merry-go-round", "Bumper cars", "Claw machine", "Gumball machine", "Cuckoo clock", "Hourglass (draw)",
+      "Typewriter", "Record player", "Accordion", "Bagpipes", "Harmonica", "Trombone", "Tuba", "Xylophone",
+      "Wind chime", "Weather vane (draw)", "Compass", "Treasure map (draw)", "Message in a bottle",
+      "Sundial (draw)", "Snow plow", "Cement mixer", "Forklift", "Tow truck", "Leaf blower",
+      "Popcorn machine", "Cotton candy", "Corn dog", "Sushi", "Fortune cookie", "Pretzel", "S'mores",
+      "Banana split", "Venus flytrap", "Seahorse", "Starfish", "Pufferfish", "Chameleon", "Armadillo",
+      "Platypus", "Narwhal", "Woodpecker", "Hummingbird", "Praying mantis", "Firefly", "Earthquake",
+      "Avalanche", "Hailstorm", "Shooting star", "Solar eclipse (draw)", "Spider web (draw)",
+      "Bird's nest (draw)", "Beehive", "Gingerbread house", "Piñata", "Kazoo", "Metal detector", "Parachute",
+      "Life jacket", "Periscope", "Stethoscope", "Thermometer", "Magnifying glass", "Walkie-talkie",
+      "Remote control", "Grandfather clock", "Rocking chair", "Hammock", "Sleeping bag", "Bunk bed",
+      "Lava lamp", "Disco ball", "Wrecking ball", "Pinball machine", "Jukebox", "Boomerang", "Slingshot",
+      "Catapult", "Drawbridge"
+    ]
+  },
+  action: {
+    easy: [
+      "Brushing your teeth", "Jumping rope", "Swimming", "Running", "Dancing", "Sleeping", "Eating",
+      "Laughing", "Crying", "Sneezing (act)", "Yawning (act)", "Hopping", "Skipping", "Clapping (act)",
+      "Waving", "Reading", "Painting", "Singing", "Cooking", "Riding a bike", "Flying a kite",
+      "Throwing a ball", "Kicking a ball", "Catching a ball", "Fishing", "Climbing a tree",
+      "Washing your hands", "Taking a bath", "Getting dressed", "Tying your shoes", "Blowing bubbles",
+      "Blowing out candles", "Eating spaghetti", "Licking an ice cream cone", "Hugging", "Giving a high five",
+      "Tickling (act)", "Brushing your hair", "Walking a dog", "Playing the drums", "Playing the guitar",
+      "Playing the piano", "Building a snowman", "Building a sandcastle", "Jumping on a trampoline",
+      "Swinging on a swing", "Going down a slide", "Hula hooping", "Ice skating", "Skiing", "Digging a hole",
+      "Tiptoeing (act)", "Whispering (act)", "Shouting (act)", "Snoring (act)", "Driving a car",
+      "Rowing a boat", "Planting a flower", "Watering plants", "Sweeping", "Drawing a picture",
+      "Taking a picture", "Talking on the phone", "Peeling a banana", "Opening a present",
+      "Hammering a nail", "Sledding"
+    ],
+    medium: [
+      "Walking a dog in the rain", "Juggling", "Doing a cartwheel", "Doing a handstand", "Doing push-ups",
+      "Lifting weights", "Doing jumping jacks", "Playing hopscotch", "Playing tag", "Playing hide-and-seek",
+      "Bowling", "Playing golf", "Shooting a basket", "Hitting a home run", "Scoring a goal", "Riding a horse",
+      "Riding a roller coaster", "Paddling a canoe", "Roasting marshmallows", "Setting up a tent",
+      "Climbing a ladder", "Raking leaves", "Mowing the lawn", "Vacuuming", "Washing the dishes",
+      "Folding laundry", "Making the bed", "Making a sandwich", "Flipping pancakes", "Making pizza",
+      "Chewing gum", "Blowing a bubble with gum", "Milking a cow", "Feeding the chickens",
+      "Walking on ice (act)", "Slipping on a banana peel", "Stepping in gum (act)", "Taking a selfie",
+      "Playing video games", "Wrapping a present", "Having a snowball fight", "Making a snow angel",
+      "Carving a pumpkin", "Trick-or-treating", "Getting a haircut", "Putting on a bandage",
+      "Blowing up a balloon", "Popping a balloon", "Swatting a fly", "Catching a butterfly",
+      "Chasing a chicken", "Running from a bee", "Surfing", "Skateboarding", "Diving into a pool",
+      "Climbing a rock wall", "Brushing a horse", "Washing a car", "Building a block tower",
+      "Doing a puzzle", "Playing cards", "Hitting a piñata", "Waking up (act)", "Stretching", "Doing yoga",
+      "Doing karate", "Marching in a parade", "Sharpening a pencil", "Typing on a computer", "Camping"
+    ],
+    hard: [
+      "Parallel parking (act)", "Building furniture (act)", "Untangling holiday lights",
+      "Walking a tightrope", "Looking for your keys (act)", "Waiting in a long line", "Missing the bus",
+      "Brushing a cat's teeth", "Giving a dog a bath", "Teaching a parrot to talk", "Walking on the moon",
+      "Riding a unicycle", "Doing the limbo", "Playing leapfrog", "Climbing a rope", "Doing a belly flop",
+      "Changing a flat tire", "Painting a fence", "Building a birdhouse", "Knitting a scarf",
+      "Sewing on a button", "Threading a needle (act)", "Opening a stuck jar (act)",
+      "Carrying too many groceries", "Spilling your milk", "Dropping your ice cream", "Burning the toast",
+      "Catching a fly ball", "Sneaking a cookie", "Tiptoeing past a sleeping dog", "Sinking in quicksand",
+      "Getting stuck in a revolving door (act)", "Doing a magic trick", "Pulling a rabbit out of a hat",
+      "Pitching a tent in the wind", "Scuba diving", "Skydiving", "Bungee jumping",
+      "Surfing a giant wave", "Riding a camel", "Herding sheep", "Shearing a sheep", "Training a puppy",
+      "Directing traffic", "Conducting an orchestra", "Playing the violin", "Sword fighting",
+      "Finding buried treasure", "Hailing a taxi", "Giving a speech (act)", "Rowing in a storm",
+      "Washing an elephant", "Ironing a shirt", "Eating with chopsticks", "Flossing your teeth",
+      "Building a robot", "Launching a rocket", "Landing a plane", "Doing a backflip",
+      "Learning to ride a bike", "Changing a baby's diaper", "Throwing a lasso", "Dancing in the rain",
+      "Singing in the shower (act)", "Making a smoothie", "Snorkeling", "Kayaking down a river",
+      "Watching a scary movie (act)", "Stuck in an elevator (act)"
+    ]
+  }
 };
-const LABELS = { person: "Person", place: "Place", thing: "Thing" };
+const LEVELS = ["easy", "medium", "hard"];
+const LEVEL_OPTIONS = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"], ["mix", "Mix"]];
+const MODE_OPTIONS = [["act", "Act"], ["draw", "Draw"], ["either", "Either"]];
+const LEVEL_NAMES = { easy: "Easy", medium: "Medium", hard: "Hard" };
+const ALL_CLUES = [];
+for (const cat in CLUES) {
+  for (const level of LEVELS) {
+    for (const raw of CLUES[cat][level]) {
+      const m = raw.match(/^(.*?)(?: \((act|draw)\))?$/);
+      ALL_CLUES.push({ id: cat + ":" + m[1], cat, level, word: m[1], only: m[2] || null });
+    }
+  }
+}
+const LABELS = { person: "Person", place: "Place", thing: "Thing", action: "Action" };
 const ICONS = {
   person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
   place: '<path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
-  thing: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>'
+  thing: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  action: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>'
 };
 const SOUND_ON_ICON = '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>';
 const EYE_OPEN_ICON = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const EYE_OFF_ICON = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>';
 const SOUND_OFF_ICON = '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>';
-const CATS = Object.keys(LISTS);
+const CATS = Object.keys(CLUES);
 const ROUND_MS = 60000;
 const SPIN_WINDOW_MS = 15000;
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -490,6 +679,8 @@ const state = {
   clueHidden: false,
   soundOn: true,
   style: "stage",
+  level: "easy",        // easy | medium | hard | mix (home-screen setting)
+  mode: "either",       // act | draw | either (home-screen setting)
   lastSec: null
 };
 
@@ -737,34 +928,59 @@ function preview() {
   }
 }
 
-// Shuffled bag per category so words don't repeat until the list runs out.
-const bags = {};
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+// Clues already played on this device are remembered (even after the app reloads),
+// so nothing repeats until every clue in that pile has come up once.
+const PLAYED_KEY = "hat-played";
+let played = new Set();
+try {
+  const ids = new Set(ALL_CLUES.map(c => c.id));
+  played = new Set(JSON.parse(localStorage.getItem(PLAYED_KEY) || "[]").filter(id => ids.has(id)));
+} catch (e) {}
+function savePlayed() {
+  try { localStorage.setItem(PLAYED_KEY, JSON.stringify([...played])); } catch (e) {}
+}
+// Does a clue match the Level and Game settings?
+function fits(c) {
+  if (state.level !== "mix" && c.level !== state.level) return false;
+  if (state.mode === "act" && c.only === "draw") return false;
+  if (state.mode === "draw" && c.only === "act") return false;
+  return true;
+}
+function eligible(cat) {
+  return ALL_CLUES.filter(c => c.cat === cat && fits(c));
 }
 function draw(cat) {
-  if (!bags[cat] || !bags[cat].length) bags[cat] = shuffle(LISTS[cat].slice());
-  return bags[cat].pop();
+  const pool = eligible(cat);
+  let fresh = pool.filter(c => !played.has(c.id));
+  if (!fresh.length) {
+    // Every clue in this pile has been played: put them all back in the hat.
+    pool.forEach(c => played.delete(c.id));
+    fresh = pool;
+  }
+  const c = fresh[Math.floor(Math.random() * fresh.length)];
+  played.add(c.id);
+  savePlayed();
+  return c;
 }
 function pick(avoid) {
   let t;
   do {
-    const cat = CATS[Math.floor(Math.random() * CATS.length)];
-    t = { cat, word: draw(cat) };
+    t = draw(CATS[Math.floor(Math.random() * CATS.length)]);
   } while (t.word === avoid);
   return t;
+}
+function cluesLeft() {
+  return ALL_CLUES.filter(c => fits(c) && !played.has(c.id)).length;
 }
 
 function fmt(secs) {
   return Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
 }
 
-function showTopic(cat, word) {
+function showTopic(cat, word, level) {
   $("catBand").dataset.cat = cat;
+  $("catSay").textContent = cat === "action" ? "Tell them it's an" : "Tell them it's a";
+  $("levelChip").textContent = LEVEL_NAMES[level];
   $("catIcon").innerHTML = ICONS[cat];
   $("catText").textContent = LABELS[cat];
   $("word").textContent = word;
@@ -783,7 +999,7 @@ function reveal(after) {
     state.word = t.word;
     state.spinning = false;
     $("word").classList.remove("spinning");
-    showTopic(t.cat, t.word);
+    showTopic(t.cat, t.word, t.level);
     $("live").textContent = LABELS[t.cat] + ": " + t.word;
     render();
     if (after) after();
@@ -793,8 +1009,9 @@ function reveal(after) {
   let n = 0;
   const iv = setInterval(() => {
     const c = CATS[n % CATS.length];
-    const pool = LISTS[c];
-    showTopic(c, pool[Math.floor(Math.random() * pool.length)]);
+    const pool = eligible(c);
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    showTopic(c, r.word, r.level);
     if (++n >= 11) { clearInterval(iv); land(); }
   }, 60);
 }
@@ -857,6 +1074,8 @@ function tick() {
 function finish(result) {
   clearInterval(timer);
   state.result = result;
+  // A slightly different tilt each round so the stamp looks hand-pressed.
+  $("stamp").style.setProperty("--tilt", -(6 + Math.random() * 8).toFixed(1) + "deg");
   state.phase = "ended";
   state.clueHidden = false;
   releaseWake();
@@ -910,6 +1129,7 @@ function render() {
   const live = p === "running" || p === "paused";
 
   $("idle").hidden = p !== "idle";
+  if (p === "idle") $("leftCount").textContent = cluesLeft() + " clues left in the hat";
   $("round").hidden = p === "idle";
 
   $("roundNum").textContent = "Round " + state.round;
@@ -1010,8 +1230,58 @@ document.addEventListener("visibilitychange", () => {
   $("btnPreview").addEventListener("click", preview);
 })();
 
+// Level and Game pickers. Choices are remembered on this device.
+function buildSeg(el, options, key, storeKey) {
+  options.forEach(([value, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.dataset.value = value;
+    b.addEventListener("click", () => {
+      state[key] = value;
+      try { localStorage.setItem(storeKey, value); } catch (e) {}
+      renderSettings();
+    });
+    el.appendChild(b);
+  });
+}
+function renderSettings() {
+  [["levelSeg", "level"], ["modeSeg", "mode"]].forEach(([id, key]) => {
+    $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.value === state[key])));
+  });
+  render();
+}
+(function buildSettings() {
+  try {
+    const level = localStorage.getItem("hat-level");
+    if (LEVEL_OPTIONS.some(o => o[0] === level)) state.level = level;
+    const mode = localStorage.getItem("hat-mode");
+    if (MODE_OPTIONS.some(o => o[0] === mode)) state.mode = mode;
+  } catch (e) {}
+  buildSeg($("levelSeg"), LEVEL_OPTIONS, "level", "hat-level");
+  buildSeg($("modeSeg"), MODE_OPTIONS, "mode", "hat-mode");
+})();
+
+// Worn-ink speckle for the result stamp, drawn once. If this fails the stamp is simply solid.
+(function inkTexture() {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 120;
+    const g = c.getContext("2d");
+    g.fillRect(0, 0, 120, 120);
+    g.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 260; i++) {
+      g.globalAlpha = 0.25 + Math.random() * 0.6;
+      g.beginPath();
+      g.arc(Math.random() * 120, Math.random() * 120, 0.4 + Math.random() * 1.6, 0, Math.PI * 2);
+      g.fill();
+    }
+    document.documentElement.style.setProperty("--stamp-texture", "url(" + c.toDataURL() + ")");
+  } catch (e) {}
+})();
+
 renderSound();
-render();
+renderSettings();
 </script>
 <script>
 // Offline support once installed. Not available inside a Claude artifact, so failures are ignored.
