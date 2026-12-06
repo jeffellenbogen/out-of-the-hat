@@ -27,15 +27,26 @@ If you hear no sound, check that the silent switch on the side of the phone is o
 | `icons/icon.svg` | Source artwork for the app icon |
 | `icons/*.png` | Icons rendered from `icon.svg` |
 | `tools/make-icons.js` | Re-renders the PNG icons after `icon.svg` changes |
+| `tools/export-logo.js` | Exports a unicorn design from `tools/icons.html` to the app icon and header logo |
+| `tools/icons.html` | Icon design options (B2 is the one in use) |
+| `tools/sounds.html` | Audition page for the six sound styles |
+| `CLAUDE.md` | Project notes for Claude Code sessions |
 
 ## Making changes
 
-Edit `index.html` and open it in a browser. No build step.
+Edit `index.html`. No build step. To preview, serve the folder and open http://localhost:8000:
 
-After changing `icons/icon.svg`, re-render the PNGs (needs Node and Playwright):
+```sh
+python3 -m http.server 8000
+```
+
+Work on a branch and open a pull request. Merging to `main` publishes the site.
+
+After changing the icon artwork, export it and re-render the PNGs (needs Node and Playwright):
 
 ```sh
 npm i -D playwright
+node tools/export-logo.js B2
 node tools/make-icons.js
 ```
 
