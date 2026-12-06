@@ -61,7 +61,7 @@ Bump `CACHE` in `sw.js` (`out-of-the-hat-v2` → `v3`, and so on) whenever `inde
 - iOS details that matter:
   - `navigator.audioSession.type = "ambient"`, so the silent switch mutes the app (Jeff chose this over "playback").
   - Resume the AudioContext whenever its state isn't `running`; iOS uses `interrupted`.
-  - Safe-area padding.
+  - Safe-area padding goes on `body`, not `html`, so the background runs under the status bar and home bar with no dark band.
   - `touch-action: manipulation`.
   - No text selection or callouts.
 
