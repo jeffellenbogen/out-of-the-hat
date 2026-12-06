@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Out of the Hat Sounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap">
+<style>
+/* Layout: same night-stage look as the app. Header, short how-to, then a grid of sound-style cards (one column on phones). */
+:root {
+  --velvet: #2b0e20;
+  --velvet-2: #3a1430;
+  --velvet-deep: #1a0713;
+  --card: #241019;
+  --line: #4a2238;
+  --bulb: #ffc23d;
+  --bulb-deep: #a8620a;
+  --glow: rgba(255, 194, 61, .55);
+  --spot: rgba(255, 214, 150, .16);
+  --ink: #2b0e20;
+  --cream: #fbeee2;
+  --muted: #c7a3b6;
+  --hot: #ff6f5e;
+  --hot-glow: rgba(255, 111, 94, .5);
+  --loud: #ff8a6b;
+  --medium: #ffc23d;
+  --soft: #7fd6c2;
+  --f-display: "Bungee", "Arial Black", Impact, sans-serif;
+  --f-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--velvet-deep); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--velvet);
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -5%, var(--spot), transparent 70%),
+    repeating-linear-gradient(90deg, var(--velvet) 0, var(--velvet-2) 32px, var(--velvet) 64px);
+  color: var(--cream);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 3px solid var(--bulb); outline-offset: 3px; }
+
+.wrap { max-width: 62rem; margin: 0 auto; padding-inline: 16px; padding-block: 20px 40px; display: flex; flex-direction: column; gap: 20px; }
+
+.logo { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 400; font-size: 1.3rem; line-height: 1; color: var(--bulb); text-shadow: 0 0 14px var(--glow); }
+.logo small { display: block; margin-top: 5px; font-family: var(--f-body); font-weight: 700; font-size: .8rem; color: var(--muted); text-shadow: none; }
+.hat { flex: none; width: 46px; height: 46px; filter: drop-shadow(0 0 4px var(--glow)); }
+.intro { margin: 0; max-width: 40rem; color: var(--muted); }
+.intro strong { color: var(--cream); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 16px; }
+.style {
+  min-width: 0;
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  transition: border-color .2s;
+}
+.style.is-playing { border-color: var(--bulb); }
+.style-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.style h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 1.35rem; line-height: 1.05; color: var(--bulb); }
+.tag { flex: none; padding: 3px 10px; border-radius: 999px; border: 2px solid currentColor; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.tag.loud { color: var(--loud); }
+.tag.medium { color: var(--medium); }
+.tag.soft { color: var(--soft); }
+.blurb { margin: 0; color: var(--muted); font-size: .95rem; }
+
+.cues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cue {
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 2px solid var(--line); border-radius: 12px;
+  background: var(--velvet-deep);
+  color: var(--cream);
+  font: 700 .9rem var(--f-body);
+  cursor: pointer;
+}
+.cue:active { border-color: var(--bulb); color: var(--bulb); }
+.run {
+  min-height: 54px;
+  padding: 6px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0; border-radius: 14px;
+  background: var(--bulb); color: var(--ink);
+  box-shadow: 0 4px 0 var(--bulb-deep);
+  font: 700 1rem var(--f-body);
+  cursor: pointer;
+}
+.run:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--bulb-deep); }
+.run .digit { min-width: 2ch; text-align: right; font-family: var(--f-display); font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.style.is-playing .run { background: var(--velvet-deep); color: var(--cream); box-shadow: inset 0 0 0 2px var(--bulb); }
+.style.is-playing .run .digit { color: var(--hot); text-shadow: 0 0 12px var(--hot-glow); }
+
+.note { margin: 0; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="logo">
+      <svg class="hat" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="rb" gradientUnits="userSpaceOnUse" x1="52" y1="43" x2="73" y2="22"><stop offset="0" stop-color="#ff5a5f"/><stop offset="0.16666666666666666" stop-color="#ff5a5f"/><stop offset="0.16666666666666666" stop-color="#ff9f43"/><stop offset="0.3333333333333333" stop-color="#ff9f43"/><stop offset="0.3333333333333333" stop-color="#ffd93d"/><stop offset="0.5" stop-color="#ffd93d"/><stop offset="0.5" stop-color="#4cd97b"/><stop offset="0.6666666666666666" stop-color="#4cd97b"/><stop offset="0.6666666666666666" stop-color="#4aa8ff"/><stop offset="0.8333333333333334" stop-color="#4aa8ff"/><stop offset="0.8333333333333334" stop-color="#a66bff"/><stop offset="1" stop-color="#a66bff"/></linearGradient><linearGradient id="mrb" gradientUnits="userSpaceOnUse" x1="30" y1="41" x2="30" y2="68"><stop offset="0" stop-color="#ff5a5f"/><stop offset="0.16666666666666666" stop-color="#ff5a5f"/><stop offset="0.16666666666666666" stop-color="#ff9f43"/><stop offset="0.3333333333333333" stop-color="#ff9f43"/><stop offset="0.3333333333333333" stop-color="#ffd93d"/><stop offset="0.5" stop-color="#ffd93d"/><stop offset="0.5" stop-color="#4cd97b"/><stop offset="0.6666666666666666" stop-color="#4cd97b"/><stop offset="0.6666666666666666" stop-color="#4aa8ff"/><stop offset="0.8333333333333334" stop-color="#4aa8ff"/><stop offset="0.8333333333333334" stop-color="#a66bff"/><stop offset="1" stop-color="#a66bff"/></linearGradient><clipPath id="cl"><path d="M0 0H100V56H78A28 6.5 0 0 1 22 56H0Z"/></clipPath></defs><path fill="#ffc23d" d="M16 18L17.68 22.32L22 24L17.68 25.68L16 30L14.32 25.68L10 24L14.32 22.32Z"/><path fill="#ffc23d" d="M88 30L89.68 34.32L94 36L89.68 37.68L88 42L86.32 37.68L82 36L86.32 34.32Z"/><path d="M26 60H74L77 90Q50 97 23 90Z" fill="#140610" stroke="#ffc23d" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M25.3 67H74.7L75.4 74H24.6Z" fill="#ff6f5e"/>
+      <ellipse cx="50" cy="56" rx="40" ry="10" fill="#140610" stroke="#ffc23d" stroke-width="2.4"/>
+      <ellipse cx="50" cy="56" rx="28" ry="6.5" fill="#050103" stroke="#ffc23d" stroke-width="1.32" stroke-opacity=".6"/><g clip-path="url(#cl)"><g transform="translate(50 60) scale(1.3) translate(-50 -60)"><path d="M46.4 38.6C46.6 34.2 47.8 30.6 50.2 27.8C51.8 31.4 52.4 35.4 51.4 39.4Z" fill="#e6d3dc" stroke="#c9a9bb" stroke-width="1.2" stroke-linejoin="round"/>
+      <path fill="#ff9fd0" d="M41.5 40.5C35.6 42 31.2 48 29.6 55.5C28.8 59.4 28.6 63.6 28.8 68.5H32.8C32.6 61 34.2 52.4 40.4 45Z"/>
+       <path fill="#c3a6ff" d="M43 42.6C38.4 45 35.6 49.8 34.6 56C36.6 51.6 39.6 48 44 46.4Z"/>
+      <path d="M33 68C32 58 35 47 41 41C43.5 38.5 47 37.5 50 38.6C54.5 40.2 58.5 44 62 48.5C65 52.4 67.5 57 69 62L69.5 68Z" fill="#fbeee2" stroke="#c9a9bb" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M40.4 41.8C39.6 36.6 39.6 31.4 41 27C44.4 29.8 47 34 47.6 38.8Z" fill="#fbeee2" stroke="#c9a9bb" stroke-width="1.2" stroke-linejoin="round"/>
+      <path fill="#ff9fb2" d="M41.6 39.4C41.2 35.8 41.3 32.6 42.1 30C44 31.8 45.5 34.8 46 38Z"/>
+      <path fill="#9ff0d6" d="M47 39.2C49.4 37 53 37.2 54.6 39.4C53.8 41.8 51.6 43.4 49.4 44C50 42 49 40 47 39.2Z"/>
+      <path d="M52.6 40L72 20L58.4 44Q55.2 42.6 52.6 40Z" fill="url(#rb)" stroke="#140610" stroke-width=".9" stroke-linejoin="round"/></g></g><path d="M10 56A40 10 0 0 0 90 56H78A28 6.5 0 0 1 22 56Z" fill="#140610"/>
+      <path d="M10 56A40 10 0 0 0 90 56" fill="none" stroke="#ffc23d" stroke-width="2.4"/>
+      <path d="M22 56A28 6.5 0 0 0 78 56" fill="none" stroke="#ffc23d" stroke-width="1.32" stroke-opacity=".6"/></svg>
+      <span>Out of the Hat<small>Sound styles</small></span>
+    </h1>
+  </header>
+  <p class="intro">Each style has three sounds: the <strong>10-second</strong> chime, the <strong>3·2·1</strong> beeps, and the <strong>time's up</strong> alarm. Tap one to hear it, or play the last 10 seconds to hear a style in a real countdown. Pick the ones you'd like in the app.</p>
+
+  <div id="grid" class="grid"></div>
+
+  <p class="note">Sounds are made live in the browser, so they play the same on any phone. On an iPhone, if you hear nothing, check that the silent switch on the side is off.</p>
+</div>
+
+<script>
+// ---------- Audio engine ----------
+let ctx = null, out = null, noiseBuf = null;
+function audio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 4;
+    out = ctx.createGain(); out.gain.value = 0.85;
+    out.connect(comp); comp.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  return ctx;
+}
+// Percussive envelope: quick attack, exponential fade.
+function env(g, t, vol, attack, dur) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+// Sustained envelope: attack, hold, release.
+function hold(g, t, vol, attack, sustain, release) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.setValueAtTime(vol, t + attack + sustain);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + sustain + release);
+}
+function osc(type, freq, t, dur, vol, o = {}) {
+  const n = ctx.createOscillator(), g = ctx.createGain();
+  n.type = type;
+  n.frequency.setValueAtTime(freq, t);
+  if (o.to) n.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+  env(g, t, vol, o.attack || 0.004, dur);
+  n.connect(g); g.connect(o.dest || out);
+  n.start(t); n.stop(t + dur + 0.05);
+  return n;
+}
+function noise(t, dur, vol, type, freq, q, attack) {
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noiseBuf; s.loop = true;
+  f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+  env(g, t, vol, attack || 0.002, dur);
+  s.connect(f); f.connect(g); g.connect(out);
+  s.start(t); s.stop(t + dur + 0.05);
+}
+// Square-wave note with a hard start and stop, softened a little.
+function chip(freq, t, dur, vol, type) {
+  const n = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.type = type || "square"; n.frequency.value = freq;
+  f.type = "lowpass"; f.frequency.value = 4000;
+  hold(g, t, vol, 0.004, dur, 0.03);
+  n.connect(f); f.connect(g); g.connect(out);
+  n.start(t); n.stop(t + dur + 0.08);
+  return n;
+}
+
+// ---------- Instruments ----------
+const BELL = [[0.5, .25, 1], [1, 1, 1], [2, .55, .6], [2.76, .4, .45], [5.4, .22, .25], [8.93, .12, .15]];
+function bell(freq, t, dur, vol) {
+  for (const [r, a, d] of BELL) if (freq * r < 16000) osc("sine", freq * r, t, dur * d, vol * a, { attack: 0.002 });
+}
+function marimba(freq, t, vol) {
+  osc("sine", freq, t, 0.9, vol, { attack: 0.003 });
+  osc("sine", freq * 4, t, 0.12, vol * 0.35, { attack: 0.002 });
+  osc("sine", freq * 10, t, 0.03, vol * 0.1, { attack: 0.001 });
+}
+function woodblock(freq, t, vol) {
+  osc("sine", freq, t, 0.09, vol, { attack: 0.001 });
+  osc("triangle", freq * 2.3, t, 0.04, vol * 0.4, { attack: 0.001 });
+  noise(t, 0.02, vol * 0.3, "bandpass", freq * 2, 3, 0.001);
+}
+function whistle(t, dur, vol) {
+  const n = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+  n.type = "sine"; n.frequency.value = 2900;
+  lfo.frequency.value = 32; depth.gain.value = 140;
+  lfo.connect(depth); depth.connect(n.frequency);
+  hold(g, t, vol, 0.015, dur, 0.04);
+  n.connect(g); g.connect(out);
+  n.start(t); lfo.start(t); n.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+  noise(t, dur + 0.04, vol * 0.15, "bandpass", 2900, 2, 0.01);
+}
+function buzzer(t, dur, vol) {
+  const f = ctx.createBiquadFilter(), trem = ctx.createGain(), g = ctx.createGain();
+  const lfo = ctx.createOscillator(), depth = ctx.createGain();
+  f.type = "lowpass"; f.frequency.value = 2000;
+  trem.gain.value = 1; lfo.frequency.value = 28; depth.gain.value = 0.25;
+  lfo.connect(depth); depth.connect(trem.gain);
+  hold(g, t, vol, 0.01, dur, 0.06);
+  f.connect(trem); trem.connect(g); g.connect(out);
+  [[92, "square", .7], [97.5, "square", .7], [184, "sawtooth", .5]].forEach(([fr, ty, lv]) => {
+    const n = ctx.createOscillator(), ng = ctx.createGain();
+    n.type = ty; n.frequency.value = fr; ng.gain.value = lv;
+    n.connect(ng); ng.connect(f); n.start(t); n.stop(t + dur + 0.12);
+  });
+  lfo.start(t); lfo.stop(t + dur + 0.12);
+}
+function airhorn(t, dur, vol) {
+  const f = ctx.createBiquadFilter(), g = ctx.createGain();
+  f.type = "lowpass"; f.Q.value = 2;
+  f.frequency.setValueAtTime(800, t);
+  f.frequency.exponentialRampToValueAtTime(3200, t + 0.12);
+  hold(g, t, vol, 0.05, dur, 0.15);
+  f.connect(g); g.connect(out);
+  [233.1, 277.2, 349.2, 466.2].forEach(fr => [-6, 6].forEach(det => {
+    const n = ctx.createOscillator(), ng = ctx.createGain();
+    n.type = "sawtooth"; n.detune.value = det;
+    n.frequency.setValueAtTime(fr * 0.94, t);
+    n.frequency.exponentialRampToValueAtTime(fr, t + 0.09);
+    ng.gain.value = 0.25;
+    n.connect(ng); ng.connect(f); n.start(t); n.stop(t + dur + 0.3);
+  }));
+}
+function gong(t, vol) {
+  const base = 150;
+  [[1, 1, 4.5], [1.47, .7, 4], [2.09, .6, 3.5], [2.56, .45, 3], [3.21, .4, 2.4], [4.15, .28, 1.8], [5.43, .18, 1.2], [6.8, .1, .8]]
+    .forEach(([r, a, d]) => osc("sine", base * r, t, d, vol * a, { attack: 0.012, to: base * r * 0.985, glide: d }));
+  noise(t, 2.2, vol * 0.1, "bandpass", 700, 0.7, 0.06);
+}
+function alarmClock(t, dur, vol) {
+  let i = 0;
+  for (let s = 0; s < dur; s += 0.05, i++) {
+    const f = i % 2 ? 2480 : 2350;
+    osc("sine", f, t + s, 0.12, vol, { attack: 0.001 });
+    osc("sine", f * 2.76, t + s, 0.05, vol * 0.3, { attack: 0.001 });
+    osc("sine", f / 2, t + s, 0.1, vol * 0.35, { attack: 0.001 });
+  }
+}
+function tick(t, high) {
+  noise(t, 0.025, 0.35, "highpass", high ? 4000 : 2500, 0.7, 0.001);
+  osc("square", high ? 1900 : 1500, t, 0.02, 0.08, { attack: 0.001 });
+}
+
+// ---------- Styles: chime at 10s, beep(n) at 3-2-1, end at 0 ----------
+const STYLES = [
+  {
+    id: "gameshow", name: "Game Show", tag: "loud",
+    blurb: "A bright ding-ding, wood-block ticks, and a classic buzzer. Easy to hear across a room.",
+    chime: t => { bell(1568, t, 1.5, 0.3); bell(2093, t + 0.16, 1.8, 0.3); },
+    beep: (t, n) => woodblock({ 3: 900, 2: 1000, 1: 1150 }[n], t, 0.6),
+    end: t => buzzer(t, 1.3, 0.38)
+  },
+  {
+    id: "stage", name: "Stage Bell", tag: "medium",
+    blurb: "Theater intermission chimes, rising bell pings, and a gong to close the curtain.",
+    chime: t => { bell(1318.5, t, 2.2, 0.3); bell(1046.5, t + 0.45, 2.2, 0.3); bell(784, t + 0.9, 2.6, 0.3); },
+    beep: (t, n) => bell({ 3: 1318.5, 2: 1568, 1: 2093 }[n], t, 0.9, 0.3),
+    end: t => gong(t, 0.55)
+  },
+  {
+    id: "arcade", name: "Arcade", tag: "medium",
+    blurb: "An 8-bit coin, race-start blips, and a game-over tune.",
+    chime: t => { chip(987.8, t, 0.08, 0.16); osc("square", 1318.5, t + 0.08, 0.5, 0.16, { attack: 0.002 }); },
+    beep: t => chip(523.25, t, 0.16, 0.18),
+    end: t => {
+      [784, 659.3, 523.3].forEach((f, i) => chip(f, t + i * 0.14, 0.12, 0.17));
+      const n = chip(415.3, t + 0.45, 0.75, 0.17);
+      n.frequency.setValueAtTime(415.3, t + 0.45);
+      n.frequency.exponentialRampToValueAtTime(207.7, t + 1.2);
+      const lfo = ctx.createOscillator(), depth = ctx.createGain();
+      lfo.frequency.value = 7; depth.gain.value = 12;
+      lfo.connect(depth); depth.connect(n.frequency);
+      lfo.start(t + 0.45); lfo.stop(t + 1.3);
+    }
+  },
+  {
+    id: "kitchen", name: "Kitchen Timer", tag: "loud",
+    blurb: "Two bright dings, a tick-tock, and an alarm-clock ring. Hard to miss.",
+    chime: t => { bell(1975.5, t, 1.6, 0.32); bell(1975.5, t + 0.35, 1.8, 0.32); },
+    beep: (t, n) => tick(t, n !== 2),
+    end: t => alarmClock(t, 1.8, 0.2)
+  },
+  {
+    id: "stadium", name: "Stadium", tag: "loud",
+    blurb: "A referee's whistle, shot-clock beeps, and an air horn.",
+    chime: t => { whistle(t, 0.18, 0.3); whistle(t + 0.3, 0.45, 0.3); },
+    beep: t => chip(1046.5, t, 0.22, 0.13),
+    end: t => airhorn(t, 1.6, 0.3)
+  },
+  {
+    id: "marimba", name: "Marimba", tag: "soft",
+    blurb: "Soft wooden notes that climb at 3·2·1 and a happy ta-da. The gentlest choice.",
+    chime: t => { marimba(523.25, t, 0.5); marimba(783.99, t + 0.18, 0.5); },
+    beep: (t, n) => marimba({ 3: 523.25, 2: 659.25, 1: 783.99 }[n], t, 0.55),
+    end: t => {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => marimba(f, t + i * 0.07, 0.4));
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => {
+        for (let k = 0; k < 6; k++) marimba(f, t + 0.45 + k * 0.09, 0.22 * (1 - k * 0.12));
+      });
+    }
+  },
+  {
+    id: "current", name: "Current", tag: "medium",
+    blurb: "What the app plays now, for comparison.",
+    chime: t => {
+      osc("sine", 1318.5, t, 0.9, 0.35, { attack: 0.01 }); osc("sine", 2637, t, 0.5, 0.08, { attack: 0.01 });
+      osc("sine", 1046.5, t + 0.32, 1.2, 0.35, { attack: 0.01 }); osc("sine", 2093, t + 0.32, 0.6, 0.08, { attack: 0.01 });
+    },
+    beep: t => { osc("sine", 1568, t, 0.4, 0.38, { attack: 0.01 }); osc("sine", 3136, t, 0.25, 0.08, { attack: 0.01 }); },
+    end: t => {
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = "lowpass"; f.frequency.value = 1400;
+      hold(g, t, 0.4, 0.02, 0.98, 0.25);
+      f.connect(g); g.connect(out);
+      [110, 116.5].forEach(fr => { const n = ctx.createOscillator(); n.type = "sawtooth"; n.frequency.value = fr; n.connect(f); n.start(t); n.stop(t + 1.3); });
+    }
+  }
+];
+const LOUDNESS = { loud: "Loud", medium: "Medium", soft: "Soft" };
+
+// ---------- Page ----------
+const grid = document.getElementById("grid");
+let running = null; // { card, timers }
+
+function stopRun() {
+  if (!running) return;
+  running.timers.forEach(clearTimeout);
+  running.card.classList.remove("is-playing");
+  running.card.querySelector(".run-label").textContent = "Play the last 10 seconds";
+  running.card.querySelector(".digit").textContent = "";
+  running = null;
+}
+function startRun(style, card) {
+  const wasThis = running && running.card === card;
+  stopRun();
+  if (wasThis) return;
+  audio();
+  const digit = card.querySelector(".digit");
+  card.classList.add("is-playing");
+  card.querySelector(".run-label").textContent = "Stop";
+  const timers = [];
+  for (let s = 10; s >= 0; s--) {
+    timers.push(setTimeout(() => {
+      digit.textContent = s;
+      const t = ctx.currentTime + 0.02;
+      if (s === 10) style.chime(t);
+      else if (s >= 1 && s <= 3) style.beep(t, s);
+      else if (s === 0) style.end(t);
+    }, (10 - s) * 1000));
+  }
+  timers.push(setTimeout(stopRun, 12500));
+  running = { card, timers };
+}
+
+STYLES.forEach(style => {
+  const card = document.createElement("section");
+  card.className = "style";
+  card.innerHTML = `
+    <div class="style-head"><h2>${style.name}</h2><span class="tag ${style.tag}">${LOUDNESS[style.tag]}</span></div>
+    <p class="blurb">${style.blurb}</p>
+    <div class="cues">
+      <button class="cue" type="button" data-cue="chime">10 sec</button>
+      <button class="cue" type="button" data-cue="beeps">3·2·1</button>
+      <button class="cue" type="button" data-cue="end">Time's up</button>
+    </div>
+    <button class="run" type="button"><span class="run-label">Play the last 10 seconds</span><span class="digit" aria-hidden="true"></span></button>`;
+  card.querySelectorAll(".cue").forEach(btn => btn.addEventListener("click", () => {
+    stopRun();
+    audio();
+    const t = ctx.currentTime + 0.03;
+    const cue = btn.dataset.cue;
+    if (cue === "chime") style.chime(t);
+    else if (cue === "end") style.end(t);
+    else [3, 2, 1].forEach((n, i) => style.beep(t + i * 0.8, n));
+  }));
+  card.querySelector(".run").addEventListener("click", () => startRun(style, card));
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>

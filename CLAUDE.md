@@ -1,0 +1,64 @@
+# Out of the Hat
+
+A phone-first web app that gives clues (a random person, place or thing) and a 1-minute timer for charades, Pictionary and other guessing games. Installed from GitHub Pages with Safari's **Add to Home Screen**; iPhone is the main target.
+
+Live site: https://jeffellenbogen.github.io/out-of-the-hat/ (GitHub Pages, deployed from `main`, root folder).
+
+## Workflow
+
+- Work happens locally in this folder. Preview on localhost before anything goes to GitHub.
+- Don't push to `main` directly. Make a branch, commit, and push the branch and open a PR only when Jeff says it's ready. Merging the PR makes it live on Pages.
+- Commit as `Jeff Ellenbogen <9710376+jeffellenbogen@users.noreply.github.com>`. Never use a personal or school email in commits or files; the repo is public.
+- Jeff prefers short replies.
+
+## Files
+
+- `index.html` is the whole app: markup, styles, clue lists, sound engine. No build step, no dependencies.
+- `manifest.webmanifest`, `icons/` and `sw.js` make it installable and offline-capable.
+- `tools/` holds dev-only helpers that the app doesn't load:
+  - `make-icons.js` renders the PNG icons from `icons/icon.svg`.
+  - `export-logo.js` exports a unicorn design from `tools/icons.html` to `icons/icon.svg` and to the header logo in `index.html` and `tools/sounds.html`.
+  - `sounds.html` auditions the six sound styles.
+  - `icons.html` shows the icon design options that were considered.
+  - The `.js` tools need Playwright: `npm i -D playwright` (`node_modules/` is gitignored).
+
+## Preview and test
+
+- Serve the folder: `python3 -m http.server 8000`, then open http://localhost:8000. The service worker only registers on https, so localhost always shows the latest files.
+- Check at iPhone size (390px wide): no horizontal scrolling and no console errors, and play a full round.
+- Sounds use the Web Audio API. Headless browsers can't judge how they sound, so ask Jeff to listen on a real phone.
+
+## When changing cached files
+
+Bump `CACHE` in `sw.js` (`out-of-the-hat-v2` → `v3`, and so on) whenever `index.html`, the manifest or the icons change, so installed copies pick up the update.
+
+## How the app behaves (keep these unless asked)
+
+- **Choose a topic** pulls a random clue. The category is shown prominently ("Tell them it's a …"), and the 1:00 clock starts at once, with no start button.
+- **Spin again**: once per round, only in the first 15 seconds. It does not reset the clock.
+- The clock is yellow. The last 10 seconds show huge red numbers.
+- **Hide clue** is a toggle on the card, so the phone can lie face up for everyone to watch the clock.
+- **Got it!** / **Give up this round** end the round.
+- Sound is on by default, with a mute toggle in the header. Cues: chime at 0:10, beeps at 3-2-1, alarm at 0:00.
+- Six sound styles: Stage Bell (default), Game Show, Arcade, Kitchen Timer, Stadium, Marimba. The choice is saved in `localStorage`.
+- Screen Wake Lock keeps the phone awake during a round.
+- iOS details that matter:
+  - `navigator.audioSession.type = "playback"`.
+  - Resume the AudioContext whenever its state isn't `running`; iOS uses `interrupted`.
+  - Safe-area padding.
+  - `touch-action: manipulation`.
+  - No text selection or callouts.
+
+## Look
+
+- Night-stage theme: velvet `#2b0e20` background, marquee-bulb gold `#ffc23d` accents.
+- Fonts: Bungee for headings, Atkinson Hyperlegible for body text.
+- Subheading: "Clues and a timer for tons of guessing-game fun!"
+- Logo and app icon: design **B2** in `tools/icons.html`.
+  - An upside-down black magician's top hat with a gold rim and a red band.
+  - A unicorn peeks out, facing right: only the top of a horse-like head, pointed ears and a rainbow horn.
+  - Pastel pink and lavender mane, mint forelock, no eyes.
+- After changing the icon artwork:
+  1. `node tools/export-logo.js B2`
+  2. `node tools/make-icons.js`
+  3. Bump `CACHE`.

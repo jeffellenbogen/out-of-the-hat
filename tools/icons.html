@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Out of the Hat Icons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap">
+<style>
+/* Layout: app's night-stage look. Header, a home-screen comparison strip (dark and light wallpaper), then one card per option with large and small sizes. */
+:root {
+  --velvet: #2b0e20;
+  --velvet-2: #3a1430;
+  --velvet-deep: #1a0713;
+  --card: #241019;
+  --line: #4a2238;
+  --bulb: #ffc23d;
+  --spot: rgba(255, 214, 150, .16);
+  --cream: #fbeee2;
+  --muted: #c7a3b6;
+  --wall-dark-1: #1d2a4a;
+  --wall-dark-2: #4a2a5e;
+  --wall-light-1: #f6e7d2;
+  --wall-light-2: #cfe3f2;
+  --label-dark: #ffffff;
+  --label-light: #1d1d1f;
+  --icon-shadow: rgba(0, 0, 0, .35);
+  --f-display: "Bungee", "Arial Black", Impact, sans-serif;
+  --f-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--velvet-deep); }
+body {
+  margin: 0;
+  background-color: var(--velvet);
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -5%, var(--spot), transparent 70%),
+    repeating-linear-gradient(90deg, var(--velvet) 0, var(--velvet-2) 32px, var(--velvet) 64px);
+  color: var(--cream);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.wrap { max-width: 64rem; margin: 0 auto; padding-inline: 16px; padding-block: 24px 48px; display: flex; flex-direction: column; gap: 22px; }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(1.5rem, 6vw, 2.2rem); line-height: 1.05; color: var(--bulb); text-wrap: balance; }
+.intro { margin: 0; max-width: 42rem; color: var(--muted); }
+h2 { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+/* iOS icon tile: rounded square close to Apple's shape */
+.tile { position: relative; flex: none; overflow: hidden; border-radius: 22.4%; box-shadow: 0 2px 8px var(--icon-shadow); }
+.tile svg { display: block; width: 100%; height: 100%; }
+
+.walls { display: grid; gap: 12px; }
+.wall { padding: 20px 12px 16px; border-radius: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 20px; }
+.wall.dark { background: linear-gradient(160deg, var(--wall-dark-1), var(--wall-dark-2)); color: var(--label-dark); }
+.wall.light { background: linear-gradient(160deg, var(--wall-light-1), var(--wall-light-2)); color: var(--label-light); }
+.app { width: 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.app .tile { width: 60px; height: 60px; }
+.app span { font: 600 .75rem -apple-system, system-ui, sans-serif; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 16px; }
+.opt { min-width: 0; padding: 18px; display: flex; flex-direction: column; gap: 14px; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
+.opt-icons { display: flex; align-items: flex-end; gap: 14px; }
+.opt-icons .big { width: 132px; height: 132px; }
+.opt-icons .mid { width: 60px; height: 60px; }
+.opt-icons .small { width: 40px; height: 40px; }
+.opt h3 { margin: 0; display: flex; align-items: baseline; gap: 10px; font-family: var(--f-display); font-weight: 400; font-size: 1.25rem; line-height: 1.1; color: var(--bulb); }
+.opt h3 b { font-weight: 400; color: var(--cream); }
+.opt p { margin: 0; color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Unicorn in the Hat</h1>
+  <p class="intro">Side peek, reworked so the head reads as a horse: an arched neck, a rounded poll between the ears, and a long forehead sloping down into the hat. Still no eyes. The strip compares the new versions with the original B at home-screen size.</p>
+
+  <h2>Side peek, more horse-like</h2>
+  <div id="gridNew" class="grid"></div>
+
+  <h2>On a home screen</h2>
+  <div class="walls">
+    <div id="wallDark" class="wall dark"></div>
+    <div id="wallLight" class="wall light"></div>
+  </div>
+
+  <h2>Earlier options</h2>
+  <div id="grid" class="grid"></div>
+</div>
+
+<script>
+// Icon artwork. Each option is a self-contained 100×100 SVG (its own background), so the chosen one can be exported straight to PNG.
+const RB = ["#ff5a5f", "#ff9f43", "#ffd93d", "#4cd97b", "#4aa8ff", "#a66bff"];
+const C = {
+  gold: "#ffc23d", goldDeep: "#a8620a", red: "#ff6f5e", hat: "#140610", mouth: "#050103",
+  cream: "#fbeee2", line: "#c9a9bb", shade: "#e6d3dc", pink: "#ff9fb2"
+};
+let uid = 0;
+
+function rainbow(id, x1, y1, x2, y2) {
+  let s = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">`;
+  RB.forEach((c, i) => { s += `<stop offset="${i / 6}" stop-color="${c}"/><stop offset="${(i + 1) / 6}" stop-color="${c}"/>`; });
+  return s + "</linearGradient>";
+}
+function sparkle(x, y, r, fill) {
+  const k = r * 0.28;
+  return `<path fill="${fill}" d="M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z"/>`;
+}
+function velvetBg(id) {
+  return {
+    defs: `<radialGradient id="${id}" cx="50%" cy="32%" r="75%"><stop offset="0" stop-color="#5a2342"/><stop offset=".55" stop-color="#2b0e20"/><stop offset="1" stop-color="#1a0713"/></radialGradient>`,
+    body: `<rect width="100" height="100" fill="url(#${id})"/>`
+  };
+}
+// Upside-down top hat in two layers: back (crown, band, brim, mouth) and front (front lip, drawn over the unicorn).
+function hat(o = {}) {
+  const fill = o.fill || C.hat, rim = o.rim || C.gold, band = o.band || C.red, mouth = o.mouth || C.mouth, sw = o.sw || 2.4;
+  return {
+    back: `<path d="M26 60H74L77 90Q50 97 23 90Z" fill="${fill}" stroke="${rim}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <path d="M25.3 67H74.7L75.4 74H24.6Z" fill="${band}"/>
+      <ellipse cx="50" cy="56" rx="40" ry="10" fill="${fill}" stroke="${rim}" stroke-width="${sw}"/>
+      <ellipse cx="50" cy="56" rx="28" ry="6.5" fill="${mouth}" stroke="${rim}" stroke-width="${sw * 0.55}" stroke-opacity=".6"/>`,
+    front: `<path d="M10 56A40 10 0 0 0 90 56H78A28 6.5 0 0 1 22 56Z" fill="${fill}"/>
+      <path d="M10 56A40 10 0 0 0 90 56" fill="none" stroke="${rim}" stroke-width="${sw}"/>
+      <path d="M22 56A28 6.5 0 0 0 78 56" fill="none" stroke="${rim}" stroke-width="${sw * 0.55}" stroke-opacity=".6"/>`
+  };
+}
+// Front view: two ears, a sliver of head, a straight horn. hornTip sets the horn height.
+function frontTop(o = {}) {
+  const g = "rb" + (++uid), line = o.line || C.line, tip = o.hornTip ?? 22, base = 50.5;
+  const halfW = o.hornHalf || 4.4;
+  const wrap = peek(`<g fill="${C.cream}" stroke="${line}" stroke-width="1.2" stroke-linejoin="round">
+        <path d="M39.5 54C38 48 37 42 38 36.5C41.5 39 44.5 43 46.5 51Z"/>
+        <path d="M60.5 54C62 48 63 42 62 36.5C58.5 39 55.5 43 53.5 51Z"/>
+      </g>
+      <path fill="${C.pink}" d="M40.8 51C40.1 47 39.6 43 40 39.6C42 41.4 43.8 44.6 45 49.4Z"/>
+      <path fill="${C.pink}" d="M59.2 51C59.9 47 60.4 43 60 39.6C58 41.4 56.2 44.6 55 49.4Z"/>
+      <path d="M34 67C34 54 41 49 50 49S66 54 66 67Z" fill="${C.cream}" stroke="${line}" stroke-width="1.2"/>
+      ${o.mane || ""}
+      <path d="M${50 - halfW} ${base}L50 ${tip}L${50 + halfW} ${base}Q50 ${base + 1.6} ${50 - halfW} ${base}Z" fill="url(#${g})" stroke="${C.hat}" stroke-width=".9" stroke-linejoin="round"/>`);
+  return { defs: rainbow(g, 44, base, 57, tip + 3) + wrap.defs, body: wrap.body };
+}
+// Side view, facing right: ears swept back, horn angled forward, no face.
+function sideTop() {
+  const g = "rb" + (++uid);
+  const wrap = peek(`<path d="M42.5 51C42 46 42.5 41.5 44.8 37.5C47 41 48.5 45.5 48.5 50Z" fill="${C.shade}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M31 67C31 56 37 50.5 46 49.5C55 48.5 64 52 69 67Z" fill="${C.cream}" stroke="${C.line}" stroke-width="1.2"/>
+      <path d="M36.5 54C35 48.5 34.8 43 36.2 38C39.5 40.5 42.5 45 43.5 50.5Z" fill="${C.cream}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path fill="${C.pink}" d="M37.8 51.2C37.1 47.5 37 43.8 37.8 40.8C39.8 42.6 41.4 45.5 42 49.4Z"/>
+      <path d="M52 49.2L72 22L59.5 51.6Q55.5 51.2 52 49.2Z" fill="url(#${g})" stroke="${C.hat}" stroke-width=".9" stroke-linejoin="round"/>`);
+  return { defs: rainbow(g, 51, 51, 73, 23) + wrap.defs, body: wrap.body };
+}
+const POP = 1.3;
+function peek(inner) {
+  const id = "cl" + (++uid);
+  return {
+    defs: `<clipPath id="${id}"><path d="M0 0H100V56H78A28 6.5 0 0 1 22 56H0Z"/></clipPath>`,
+    body: `<g clip-path="url(#${id})"><g transform="translate(50 60) scale(${POP}) translate(-50 -60)">${inner}</g></g>`
+  };
+}
+function sideHorse(o = {}) {
+  const g = "rb" + (++uid), mg = "mrb" + (++uid);
+  const mane = o.mane === "pastel"
+    ? `<path fill="#ff9fd0" d="M41.5 40.5C35.6 42 31.2 48 29.6 55.5C28.8 59.4 28.6 63.6 28.8 68.5H32.8C32.6 61 34.2 52.4 40.4 45Z"/>
+       <path fill="#c3a6ff" d="M43 42.6C38.4 45 35.6 49.8 34.6 56C36.6 51.6 39.6 48 44 46.4Z"/>`
+    : o.mane === "rainbow"
+    ? `<path fill="url(#${mg})" d="M41.5 40.5C35.6 42 31.2 48 29.6 55.5C28.8 59.4 28.6 63.6 28.8 68.5H32.8C32.6 61 34.2 52.4 40.4 45Z"/>`
+    : "";
+  const forelock = o.mane === "pastel" ? "#9ff0d6" : o.mane === "rainbow" ? "#ff9fd0" : null;
+  const wrap = peek(`<path d="M46.4 38.6C46.6 34.2 47.8 30.6 50.2 27.8C51.8 31.4 52.4 35.4 51.4 39.4Z" fill="${C.shade}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/>
+      ${mane}
+      <path d="M33 68C32 58 35 47 41 41C43.5 38.5 47 37.5 50 38.6C54.5 40.2 58.5 44 62 48.5C65 52.4 67.5 57 69 62L69.5 68Z" fill="${C.cream}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M40.4 41.8C39.6 36.6 39.6 31.4 41 27C44.4 29.8 47 34 47.6 38.8Z" fill="${C.cream}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path fill="${C.pink}" d="M41.6 39.4C41.2 35.8 41.3 32.6 42.1 30C44 31.8 45.5 34.8 46 38Z"/>
+      ${forelock ? `<path fill="${forelock}" d="M47 39.2C49.4 37 53 37.2 54.6 39.4C53.8 41.8 51.6 43.4 49.4 44C50 42 49 40 47 39.2Z"/>` : ""}
+      <path d="M52.6 40L72 20L58.4 44Q55.2 42.6 52.6 40Z" fill="url(#${g})" stroke="${C.hat}" stroke-width=".9" stroke-linejoin="round"/>`);
+  return { defs: rainbow(g, 52, 43, 73, 22) + rainbow(mg, 30, 41, 30, 68) + wrap.defs, body: wrap.body };
+}
+function svg(defs, body) {
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+}
+
+const REFINED = [
+  {
+    key: "B1", name: "Horse profile",
+    blurb: "Arched neck, rounded poll and a long forehead sloping into the hat. Ears and horn only, no mane.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), u = sideHorse();
+      return svg(bg.defs + u.defs, bg.body + sparkle(16, 24, 6, C.gold) + sparkle(88, 36, 6, C.gold) + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "B2", name: "Pastel mane",
+    blurb: "The horse profile with a pink and lavender mane down the neck and a mint forelock.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), u = sideHorse({ mane: "pastel" });
+      return svg(bg.defs + u.defs, bg.body + sparkle(16, 24, 6, C.gold) + sparkle(88, 36, 6, C.gold) + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "B3", name: "Rainbow mane",
+    blurb: "The horse profile with a rainbow mane that matches the horn.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), u = sideHorse({ mane: "rainbow" });
+      return svg(bg.defs + u.defs, bg.body + sparkle(16, 24, 6, C.gold) + sparkle(88, 36, 6, C.gold) + h.back + u.body + h.front);
+    }
+  }
+];
+const OPTIONS = [
+  {
+    key: "A", name: "Classic peek",
+    blurb: "Front view: just the top of the head, two ears and a rainbow horn. Closest to the current logo.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), u = frontTop();
+      return svg(bg.defs + u.defs, bg.body + sparkle(18, 24, 6, C.gold) + sparkle(82, 30, 8, C.gold) + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "B", name: "Side peek",
+    blurb: "Turned to the side, with ears swept back and the horn pointing forward, like it's about to pop out.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), u = sideTop();
+      return svg(bg.defs + u.defs, bg.body + sparkle(16, 24, 6, C.gold) + sparkle(88, 34, 6, C.gold) + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "C", name: "Rainbow mane",
+    blurb: "The front view with a pastel mane tuft around the horn. More unicorn, a little busier.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat();
+      const mane = `<path fill="#ff9fd0" d="M50 52C44 49.5 39 52.5 37.5 59C41 55.5 45.5 55 49.5 56.5Z"/>
+        <path fill="#c3a6ff" d="M50 52C56 49.5 61 52.5 62.5 59C59 55.5 54.5 55 50.5 56.5Z"/>
+        <path fill="#9ff0d6" d="M45.5 53.5C46.5 49.5 53.5 49.5 54.5 53.5C52 55.5 48 55.5 45.5 53.5Z"/>`;
+      const u = frontTop({ mane });
+      return svg(bg.defs + u.defs, bg.body + sparkle(18, 24, 6, C.gold) + sparkle(82, 30, 8, C.gold) + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "D", name: "Big horn",
+    blurb: "A tall, glowing horn takes center stage. Reads clearly even at the smallest sizes.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), glow = "gl" + (++uid);
+      const u = frontTop({ hornTip: 15, hornHalf: 5 });
+      const glowDefs = `<radialGradient id="${glow}"><stop offset="0" stop-color="#ffe49a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></radialGradient>`;
+      return svg(bg.defs + u.defs + glowDefs,
+        bg.body + `<circle cx="50" cy="18" r="26" fill="url(#${glow})"/>` +
+        sparkle(30, 10, 4.5, C.gold) + sparkle(74, 16, 6, C.gold) + sparkle(18, 34, 3.5, C.gold) +
+        h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "E", name: "Gold hat, night sky",
+    blurb: "A gold hat on a starry night. A brighter hat and a new background color.",
+    draw() {
+      const bg = "sky" + (++uid), h = hat({ fill: C.gold, rim: C.goldDeep, mouth: "#1a1030", sw: 2.2 }), u = frontTop();
+      const stars = [[14, 16], [27, 30], [80, 14], [88, 40], [70, 34], [12, 44], [36, 10], [62, 8]]
+        .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#ffffff" opacity="${i % 2 ? 0.6 : 0.9}"/>`).join("");
+      return svg(`<linearGradient id="${bg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d63"/><stop offset="1" stop-color="#120c2e"/></linearGradient>` + u.defs,
+        `<rect width="100" height="100" fill="url(#${bg})"/>` + stars + sparkle(82, 28, 6, C.gold) + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "F", name: "Sunny stage",
+    blurb: "A black hat on a bright gold tile. Stands out on a busy home screen.",
+    draw() {
+      const bg = "sun" + (++uid), h = hat({ fill: "#1d0a17", rim: "#3a1430", mouth: "#000000", sw: 2 }), u = frontTop({ line: "#6d4a5c" });
+      return svg(`<radialGradient id="${bg}" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#ffe49a"/><stop offset=".6" stop-color="#ffc23d"/><stop offset="1" stop-color="#f0a51c"/></radialGradient>` + u.defs,
+        `<rect width="100" height="100" fill="url(#${bg})"/>` + sparkle(18, 24, 6, "#ffffff") + sparkle(82, 30, 8, "#ffffff") + h.back + u.body + h.front);
+    }
+  },
+  {
+    key: "G", name: "Tilted hat",
+    blurb: "The hat tips to one side and a sparkle trail curls off the horn. The most playful.",
+    draw() {
+      const bg = velvetBg("bg" + (++uid)), h = hat(), u = frontTop();
+      const trail = `<path d="M40 10Q64 -2 82 16" fill="none" stroke="${C.gold}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0.1 4.2"/>`;
+      return svg(bg.defs + u.defs,
+        bg.body + trail + sparkle(84, 25, 6, C.gold) + sparkle(64, 9, 3.5, C.gold) + sparkle(16, 40, 4, C.gold) +
+        `<g transform="translate(0 4) rotate(-14 50 62)">${h.back + u.body + h.front}</g>`);
+    }
+  }
+];
+
+function tile(cls, markup) { return `<div class="tile ${cls}">${markup}</div>`; }
+const wallDark = document.getElementById("wallDark");
+const wallLight = document.getElementById("wallLight");
+const grid = document.getElementById("grid");
+function card(opt) {
+  return `<section class="opt" id="opt-${opt.key}">
+    <div class="opt-icons">${tile("big", opt.draw())}${tile("mid", opt.draw())}${tile("small", opt.draw())}</div>
+    <h3><b>${opt.key}</b>${opt.name}</h3>
+    <p>${opt.blurb}</p>
+  </section>`;
+}
+const strip = [OPTIONS.find(o => o.key === "B"), ...REFINED];
+strip.forEach(opt => {
+  wallDark.insertAdjacentHTML("beforeend", `<div class="app">${tile("", opt.draw())}<span>${opt.key}</span></div>`);
+  wallLight.insertAdjacentHTML("beforeend", `<div class="app">${tile("", opt.draw())}<span>${opt.key}</span></div>`);
+});
+REFINED.forEach(opt => document.getElementById("gridNew").insertAdjacentHTML("beforeend", card(opt)));
+OPTIONS.forEach(opt => grid.insertAdjacentHTML("beforeend", card(opt)));
+</script>
+</body>
+</html>
