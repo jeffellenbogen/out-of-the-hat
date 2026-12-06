@@ -165,6 +165,7 @@ button, select { touch-action: manipulation; }
 }
 .chooser:active { transform: translateY(7px); box-shadow: 0 3px 0 var(--bulb-deep), 0 10px 20px var(--shadow); }
 .hint { margin: 0; max-width: 20rem; text-align: center; font-size: 1.05rem; line-height: 1.45; color: var(--cream); }
+.version { margin: 0; font-size: .75rem; letter-spacing: .12em; color: var(--muted); opacity: .7; }
 .style-pick { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 12px; }
 .style-pick label { font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .select { position: relative; }
@@ -386,6 +387,7 @@ button, select { touch-action: manipulation; }
         <div class="select"><select id="styleSelect"></select></div>
         <button id="btnPreview" class="pause" type="button" aria-label="Hear this sound style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
+      <p class="version">v1.1.0</p>
     </section>
 
     <section id="round" class="round" hidden>

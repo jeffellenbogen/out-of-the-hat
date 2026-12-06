@@ -1,5 +1,5 @@
 // Network first, so updates show up right away; the cache is the fallback when offline.
-const CACHE = "out-of-the-hat-v2";
+const CACHE = "out-of-the-hat-v3";
 const CORE = [
   "./",
   "./index.html",
