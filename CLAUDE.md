@@ -28,6 +28,10 @@ Live site: https://jeffellenbogen.github.io/out-of-the-hat/ (GitHub Pages, deplo
 - Check at iPhone size (390px wide): no horizontal scrolling and no console errors, and play a full round.
 - Sounds use the Web Audio API. Headless browsers can't judge how they sound, so ask Jeff to listen on a real phone.
 
+## Version
+
+The version label (`<p class="version">`) sits under the sound picker on the home screen in `index.html`. That is the only place it appears. Bump it with every shipped change.
+
 ## When changing cached files
 
 Bump `CACHE` in `sw.js` (`out-of-the-hat-v2` → `v3`, and so on) whenever `index.html`, the manifest or the icons change, so installed copies pick up the update.
