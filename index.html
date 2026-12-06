@@ -15,9 +15,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <style>
-/* Page frame: keep content clear of the notch, Dynamic Island and home bar. */
-:root { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-body { margin: 0; }
+/* Page frame: keep content clear of the notch, Dynamic Island and home bar.
+   The padding sits on body, not html, so the velvet background runs right up under the status bar. */
+body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -419,7 +419,7 @@ button, select { touch-action: manipulation; }
         <div class="select"><select id="styleSelect"></select></div>
         <button id="btnPreview" class="pause" type="button" aria-label="Hear this sound style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
-      <p class="version"><span id="leftCount"></span> · v1.2.0</p>
+      <p class="version"><span id="leftCount"></span> · v1.2.1</p>
     </section>
 
     <section id="round" class="round" hidden>
