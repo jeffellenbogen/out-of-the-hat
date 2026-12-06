@@ -61,7 +61,8 @@ Bump `CACHE` in `sw.js` (`out-of-the-hat-v2` → `v3`, and so on) whenever `inde
 - iOS details that matter:
   - `navigator.audioSession.type = "ambient"`, so the silent switch mutes the app (Jeff chose this over "playback").
   - Resume the AudioContext whenever its state isn't `running`; iOS uses `interrupted`.
-  - Safe-area padding goes on `body`, not `html`, so the background runs under the status bar and home bar with no dark band.
+  - Safe-area padding goes on `body`, not `html`, so the background runs under the home bar with no dark band.
+  - Status bar style is `default`, not `black-translucent`: iOS 26 blurs anything drawn under the status bar. The invisible `.edge-guard` strip at the top also tells iOS to skip that blur. iOS reads the status-bar tag only when the icon is added, so test changes to it with a fresh install.
   - `touch-action: manipulation`.
   - No text selection or callouts.
 
