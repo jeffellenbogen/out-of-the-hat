@@ -47,7 +47,7 @@ Bump `CACHE` in `sw.js` (`out-of-the-hat-v2` → `v3`, and so on) whenever `inde
 - Six sound styles: Stage Bell (default), Game Show, Arcade, Kitchen Timer, Stadium, Marimba. The choice is saved in `localStorage`.
 - Screen Wake Lock keeps the phone awake during a round.
 - iOS details that matter:
-  - `navigator.audioSession.type = "playback"`.
+  - `navigator.audioSession.type = "ambient"`, so the silent switch mutes the app (Jeff chose this over "playback").
   - Resume the AudioContext whenever its state isn't `running`; iOS uses `interrupted`.
   - Safe-area padding.
   - `touch-action: manipulation`.

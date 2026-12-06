@@ -387,7 +387,7 @@ button, select { touch-action: manipulation; }
         <div class="select"><select id="styleSelect"></select></div>
         <button id="btnPreview" class="pause" type="button" aria-label="Hear this sound style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
-      <p class="version">v1.1.0</p>
+      <p class="version">v1.1.1</p>
     </section>
 
     <section id="round" class="round" hidden>
@@ -500,7 +500,8 @@ function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    // "ambient" so the iPhone's silent switch mutes the app.
+    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}
     ctx = new AC();
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 4;
@@ -629,7 +630,7 @@ function alarmClock(t, dur, vol) {
     osc("sine", f / 2, t + s, 0.1, vol * 0.35, { attack: 0.001 });
   }
 }
-function tick(t, high) {
+function tickTock(t, high) {
   noise(t, 0.025, 0.35, "highpass", high ? 4000 : 2500, 0.7, 0.001);
   osc("square", high ? 1900 : 1500, t, 0.02, 0.08, { attack: 0.001 });
 }
@@ -670,7 +671,7 @@ const STYLES = [
     id: "kitchen", name: "Kitchen Timer", tag: "loud",
     blurb: "Two bright dings, a tick-tock, and an alarm-clock ring. Hard to miss.",
     chime: t => { bell(1975.5, t, 1.6, 0.32); bell(1975.5, t + 0.35, 1.8, 0.32); },
-    beep: (t, n) => tick(t, n !== 2),
+    beep: (t, n) => tickTock(t, n !== 2),
     end: t => alarmClock(t, 1.8, 0.2)
   },
   {
@@ -721,7 +722,7 @@ function stopPreview() {
   setTimeout(() => bus.disconnect(), 400);
 }
 function preview() {
-  if (!audio()) return;
+  if (!state.soundOn || !audio()) return;
   stopPreview();
   const st = currentStyle(), t = ctx.currentTime + 0.05;
   previewBus = ctx.createGain();
@@ -869,7 +870,7 @@ function nextRound() {
 function toggleSound() {
   state.soundOn = !state.soundOn;
   if (state.soundOn) play("beep", 3);  // quick test so you know it works
-  else if (ctx) ctx.suspend().catch(() => {});
+  else if (ctx) { stopPreview(); ctx.suspend().catch(() => {}); }
   renderSound();
 }
 function renderSound() {
