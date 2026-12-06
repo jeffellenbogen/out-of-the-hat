@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#2b0e20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- "default", not "black-translucent": iOS 26 blurs any page that draws under the status bar. iOS reads this when the icon is added. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Out of the Hat">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,6 +19,13 @@
 /* Page frame: keep content clear of the notch, Dynamic Island and home bar.
    The padding sits on body, not html, so the velvet background runs right up under the status bar. */
 body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+/* iOS 26 skips its top-edge blur when a fixed, opaque, full-width bar over 10px tall sits at the top.
+   This one has an opaque background but clips it to its (empty) text, so it paints nothing. */
+.edge-guard {
+  position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 1;
+  background-color: #2b0e20; -webkit-background-clip: text; background-clip: text; color: transparent;
+  pointer-events: none;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -383,6 +391,7 @@ button, select { touch-action: manipulation; }
 </style>
 </head>
 <body>
+<div class="edge-guard" aria-hidden="true"></div>
 <div class="app">
   <header class="top">
     <h1 class="logo">
@@ -419,7 +428,7 @@ button, select { touch-action: manipulation; }
         <div class="select"><select id="styleSelect"></select></div>
         <button id="btnPreview" class="pause" type="button" aria-label="Hear this sound style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
-      <p class="version"><span id="leftCount"></span> · v1.2.1</p>
+      <p class="version"><span id="leftCount"></span> · v1.2.2</p>
     </section>
 
     <section id="round" class="round" hidden>
