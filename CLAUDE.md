@@ -38,11 +38,23 @@ Bump `CACHE` in `sw.js` (`out-of-the-hat-v2` → `v3`, and so on) whenever `inde
 
 ## How the app behaves (keep these unless asked)
 
-- **Choose a topic** pulls a random clue. The category is shown prominently ("Tell them it's a …"), and the 1:00 clock starts at once, with no start button.
+- **Choose a topic** pulls a random clue. The category is shown prominently ("Tell them it's a …" / "an Action"), and the 1:00 clock starts at once, with no start button.
+- Four categories, equally likely: Person, Place, Thing, Action.
+- Clues (`CLUES` in `index.html`):
+  - Every category has Easy, Medium and Hard lists.
+  - Players are 6 and up. Easy must suit a 6-year-old: concrete and familiar. Hard can be more specific but should still be something you can act or draw.
+  - No named characters or real people (no Elsa, Mario, Santa and so on). No brand names.
+  - "(act)" marks a clue that only works for acting; "(draw)" one that only works for drawing. Leave everything else untagged.
+- Home-screen settings, remembered in `localStorage`:
+  - **Level**: Easy (default), Medium, Hard or Mix.
+  - **Game**: Act, Draw or Either (default). Act skips "(draw)" clues; Draw skips "(act)" clues.
+- Clues already played are remembered in `localStorage` (`hat-played`), so nothing repeats, even after the app reloads, until that category's pile has all come up. The home screen shows how many are left.
+- The card shows the clue's level in a small chip on the category band.
+- The home screen must fit without scrolling on a 375×667 iPhone. The big button shrinks on short screens to make room.
 - **Spin again**: once per round, only in the first 15 seconds. It does not reset the clock.
 - The clock is yellow. The last 10 seconds show huge red numbers.
 - **Hide clue** is a toggle on the card, so the phone can lie face up for everyone to watch the clock.
-- **Got it!** / **Give up this round** end the round.
+- **Got it!** / **Give up this round** end the round. A result stamp lands in the card's bottom-right corner, clear of the clue, with an ink texture and a slightly different tilt each round.
 - Sound is on by default, with a mute toggle in the header. Cues: chime at 0:10, beeps at 3-2-1, alarm at 0:00.
 - Six sound styles: Stage Bell (default), Game Show, Arcade, Kitchen Timer, Stadium, Marimba. The choice is saved in `localStorage`.
 - Screen Wake Lock keeps the phone awake during a round.
